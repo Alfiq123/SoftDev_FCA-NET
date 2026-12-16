@@ -8,13 +8,13 @@
     <p>
         Pelanggan: {{ $tagihan->pelanggan->nama }} |
         Paket: {{ $tagihan->pelanggan->paket->nama_paket }} ({{ $tagihan->pelanggan->paket->kecepatan_mbps }} Mbps)<br>
-        Jatuh Tempo: {{ $tagihan->jatuh_tempo->format('d/m/Y') }} |
+        Jatuh Tempo: {{ $tagihan->jatuh_tempo->format("d/m/Y") }} |
         Status: <strong>{{ $tagihan->status_label }}</strong>
     </p>
     <p>
-        Total Tagihan: Rp{{ number_format($tagihan->jumlah_tagihan, 0, ',', '.') }} |
-        Total Terbayar: Rp{{ number_format($tagihan->total_terbayar, 0, ',', '.') }} |
-        Sisa: <strong>Rp{{ number_format($tagihan->sisa_tagihan, 0, ',', '.') }}</strong>
+        Total Tagihan: Rp{{ number_format($tagihan->jumlah_tagihan, 0, ",", ".") }} |
+        Total Terbayar: Rp{{ number_format($tagihan->total_terbayar, 0, ",", ".") }} |
+        Sisa: <strong>Rp{{ number_format($tagihan->sisa_tagihan, 0, ",", ".") }}</strong>
     </p>
 
     <h3>Pembayaran Masuk</h3>
@@ -29,9 +29,9 @@
         <tbody>
             @forelse ($tagihan->pembayaranAktif as $bayar)
                 <tr>
-                    <td>{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
+                    <td>{{ $bayar->tanggal_bayar->format("d/m/Y") }}</td>
                     <td>{{ strtoupper($bayar->metode) }}</td>
-                    <td>Rp{{ number_format($bayar->jumlah_bayar, 0, ',', '.') }}</td>
+                    <td>Rp{{ number_format($bayar->jumlah_bayar, 0, ",", ".") }}</td>
                 </tr>
             @empty
                 <tr><td colspan="3">Belum ada pembayaran yang masuk.</td></tr>

@@ -4,7 +4,7 @@
 <body>
     <div style="display:flex; justify-content:space-between; align-items:center;">
         <h2>Portal Pelanggan FCA Net</h2>
-        <form action="{{ route("logout") }}" method="POST">
+        <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit">Logout</button>
         </form>
@@ -63,7 +63,7 @@
                             <td>Rp{{ number_format($t->total_terbayar, 0, ",", ".") }}</td>
                             <td><strong>Rp{{ number_format($t->sisa_tagihan, 0, ",", ".") }}</strong></td>
                             <td><strong>{{ $t->status_label }}</strong></td>
-                            <td><a href="{{ route("pelanggan.tagihan.show", $t) }}">Rincian</a></td>
+                            <td><a href="{{ route('pelanggan.tagihan.show', $t) }}">Rincian</a></td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -88,7 +88,7 @@
             <tbody>
                 @forelse ($riwayatTagihan as $t)
                     <tr>
-                        <td><a href="{{ route("pelanggan.tagihan.show", $t) }}">{{ $t->periode_label }}</a></td>
+                        <td><a href="{{ route('pelanggan.tagihan.show', $t) }}">{{ $t->periode_label }}</a></td>
                         <td>{{ $t->jatuh_tempo->format("d/m/Y") }}</td>
                         <td>Rp{{ number_format($t->jumlah_tagihan, 0, ",", ".") }}</td>
                         <td>Rp{{ number_format($t->total_terbayar, 0, ",", ".") }}</td>
