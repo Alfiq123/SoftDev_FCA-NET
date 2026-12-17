@@ -1,94 +1,180 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Laporan Bulanan - FCA Net (Tes)</title></head>
-<body>
-    <a href="{{ route('admin.dashboard') }}">&larr; Dashboard</a>
-    <h2>Laporan Bulanan ({{ $namaBulan }})</h2>
+<x-layouts.app title="Laporan Bulanan {{ $namaBulan }}">
+    <x-page-header
+        title="Laporan Bulanan ({{ $namaBulan }})"
+        subtitle="Ringkasan pendapatan kas masuk, rekap penagihan periode, dan ekspor file CSV."
+        :back-url="route('admin.dashboard')"
+        back-label="Kembali ke Dashboard"
+    />
 
-    <form method="GET" action="{{ route('admin.laporan.index') }}" style="margin-bottom: 12px;">
-        <label>Pilih Bulan:</label>
-        <input type="month" name="periode" value="{{ $periode }}">
-        <button type="submit">Tampilkan</button>
-    </form>
+    {{-- Filter & Export Bar --}}
+    <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <form method="GET" action="{{ route('admin.laporan.index') }}" class="flex flex-wrap items-end gap-3">
+            <div>
+                <label for="laporan-periode" class="block text-xs font-medium text-slate-600 mb-1">Pilih Bulan</label>
+                <input
+                    id="laporan-periode"
+                    type="month"
+                    name="periode"
+                    value="{{ $periode }}"
+                    class="block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                >
+            </div>
+            <x-button type="submit" size="sm">
+                Tampilkan
+            </x-button>
+        </form>
 
-    <div style="margin-bottom: 16px;">
-        <strong>Unduh Rekap Excel (CSV):</strong>
-        <a href="{{ route('admin.laporan.export-matriks', ['tahun' => $tahun]) }}">Rekap Matriks {{ $tahun }}</a> |
-        <a href="{{ route('admin.laporan.export-pendapatan', ['periode' => $periode]) }}">Laporan Pendapatan ({{ $periode }})</a> |
-        <a href="{{ route('admin.laporan.export-tunggakan', ['periode' => $periode]) }}">Daftar Tunggakan ({{ $periode }})</a>
-    </div>
+        <div class="space-y-1.5">
+            <p class="text-xs font-medium text-slate-500">Unduh Rekap Excel (CSV)</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <x-button :href="route('admin.laporan.export-matriks', ['tahun' => $tahun])" variant="secondary" size="xs">
+                    Matriks {{ $tahun }}
+                </x-button>
+                <x-button :href="route('admin.laporan.export-pendapatan', ['periode' => $periode])" variant="secondary" size="xs">
+                    Pendapatan ({{ $periode }})
+                </x-button>
+                <x-button :href="route('admin.laporan.export-tunggakan', ['periode' => $periode])" variant="secondary" size="xs">
+                    Tunggakan ({{ $periode }})
+                </x-button>
+            </div>
+        </div>
+    </section>
 
-    <h3>1. Pendapatan Masuk di Bulan {{ $namaBulan }}</h3>
-    <p>
-        Total Kas Masuk: <strong>Rp{{ number_format($pendapatan['total'], 0, ',', '.') }}</strong>
-        ({{ $pendapatan['jumlah_transaksi'] }} transaksi) |
-        Tunai: Rp{{ number_format($pendapatan['tunai'], 0, ',', '.') }} |
-        Transfer: Rp{{ number_format($pendapatan['transfer'], 0, ',', '.') }}
-    </p>
+    {{-- Ringkasan Pendapatan --}}
+    <section class="space-y-4">
+        <div>
+            <h2 class="text-base font-semibold text-slate-900">1. Pendapatan Masuk di Bulan {{ $namaBulan }}</h2>
+            <p class="text-xs text-slate-500">Berdasarkan tanggal pembayaran yang dicatat.</p>
+        </div>
 
-    <table border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>Tgl Bayar</th>
-                <th>Pelanggan</th>
-                <th>Untuk Periode</th>
-                <th>Metode</th>
-                <th>Nominal</th>
-                <th>Pencatat</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($pembayarans as $b)
-                <tr>
-                    <td>{{ $b->tanggal_bayar->format('d/m/Y') }}</td>
-                    <td>{{ $b->tagihan->pelanggan->nama }}</td>
-                    <td>{{ $b->tagihan->periode }}</td>
-                    <td>{{ strtoupper($b->metode) }}</td>
-                    <td>Rp{{ number_format($b->jumlah_bayar, 0, ',', '.') }}</td>
-                    <td>{{ $b->pencatat->nama }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="6">Belum ada pembayaran masuk di bulan ini.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <x-stat-card
+                label="Total Kas Masuk"
+                :value="'Rp' . number_format($pendapatan['total'], 0, ',', '.')"
+                :subtext="$pendapatan['jumlah_transaksi'] . ' transaksi'"
+                tone="accent"
+            />
+            <x-stat-card
+                label="Pembayaran Tunai"
+                :value="'Rp' . number_format($pendapatan['tunai'], 0, ',', '.')"
+            />
+            <x-stat-card
+                label="Pembayaran Transfer"
+                :value="'Rp' . number_format($pendapatan['transfer'], 0, ',', '.')"
+            />
+        </div>
 
-    <hr style="margin: 20px 0;">
+        <div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        <tr>
+                            <th class="px-5 py-3">Tgl Bayar</th>
+                            <th class="px-5 py-3">Pelanggan</th>
+                            <th class="px-5 py-3">Untuk Periode</th>
+                            <th class="px-5 py-3">Metode</th>
+                            <th class="px-5 py-3 text-right">Nominal</th>
+                            <th class="px-5 py-3">Pencatat</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($pembayarans as $b)
+                            <tr class="hover:bg-slate-50/75 transition">
+                                <td class="px-5 py-3.5 text-slate-700 whitespace-nowrap">{{ $b->tanggal_bayar->format('d/m/Y') }}</td>
+                                <td class="px-5 py-3.5 font-medium text-slate-900">{{ $b->tagihan->pelanggan->nama }}</td>
+                                <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">{{ $b->tagihan->periode_label }}</td>
+                                <td class="px-5 py-3.5 whitespace-nowrap">
+                                    <span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                                        {{ strtoupper($b->metode) }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3.5 text-right font-medium text-slate-900 tabular-nums whitespace-nowrap">
+                                    Rp{{ number_format($b->jumlah_bayar, 0, ',', '.') }}
+                                </td>
+                                <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">{{ $b->pencatat->nama }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-5 py-8 text-center text-slate-500">
+                                    Belum ada pembayaran masuk di bulan ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
-    <h3>2. Rekap Penagihan &amp; Tunggakan Periode {{ $namaBulan }}</h3>
-    <p>
-        Total Tagihan: Rp{{ number_format($rekapTagihan['total_nominal'], 0, ',', '.') }} |
-        Terbayar: Rp{{ number_format($rekapTagihan['total_terbayar'], 0, ',', '.') }} |
-        Sisa Tunggakan: <strong>Rp{{ number_format($rekapTagihan['total_tunggakan'], 0, ',', '.') }}</strong>
-    </p>
+    {{-- Rekap Penagihan & Tunggakan --}}
+    <section class="space-y-4">
+        <div>
+            <h2 class="text-base font-semibold text-slate-900">2. Rekap Penagihan &amp; Tunggakan Periode {{ $namaBulan }}</h2>
+            <p class="text-xs text-slate-500">Daftar tagihan periode {{ $namaBulan }} yang belum lunas.</p>
+        </div>
 
-    <table border="1" cellpadding="6" cellspacing="0">
-        <thead>
-            <tr>
-                <th>Pelanggan</th>
-                <th>Jatuh Tempo</th>
-                <th>Tagihan</th>
-                <th>Terbayar</th>
-                <th>Sisa</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($belumLunas as $t)
-                <tr>
-                    <td>{{ $t->pelanggan->nama }} ({{ $t->pelanggan->no_hp }})</td>
-                    <td>{{ $t->jatuh_tempo->format('d/m/Y') }}</td>
-                    <td>Rp{{ number_format($t->jumlah_tagihan, 0, ',', '.') }}</td>
-                    <td>Rp{{ number_format($t->total_terbayar, 0, ',', '.') }}</td>
-                    <td>Rp{{ number_format($t->sisa_tagihan, 0, ',', '.') }}</td>
-                    <td><strong>{{ $t->status_label }}</strong></td>
-                    <td><a href="{{ route('admin.tagihan.show', $t) }}">Detail / Bayar</a></td>
-                </tr>
-            @empty
-                <tr><td colspan="7">Semua tagihan periode ini sudah lunas.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</body>
-</html>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <x-stat-card
+                label="Total Tagihan Periode"
+                :value="'Rp' . number_format($rekapTagihan['total_nominal'], 0, ',', '.')"
+                :subtext="$rekapTagihan['jumlah_tagihan'] . ' tagihan'"
+            />
+            <x-stat-card
+                label="Sudah Terbayar"
+                :value="'Rp' . number_format($rekapTagihan['total_terbayar'], 0, ',', '.')"
+                tone="success"
+            />
+            <x-stat-card
+                label="Sisa Tunggakan"
+                :value="'Rp' . number_format($rekapTagihan['total_tunggakan'], 0, ',', '.')"
+                tone="danger"
+            />
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        <tr>
+                            <th class="px-5 py-3">Pelanggan</th>
+                            <th class="px-5 py-3">Jatuh Tempo</th>
+                            <th class="px-5 py-3 text-right">Tagihan</th>
+                            <th class="px-5 py-3 text-right">Terbayar</th>
+                            <th class="px-5 py-3 text-right">Sisa</th>
+                            <th class="px-5 py-3">Status</th>
+                            <th class="px-5 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($belumLunas as $t)
+                            <tr class="hover:bg-slate-50/75 transition">
+                                <td class="px-5 py-3.5">
+                                    <p class="font-medium text-slate-900">{{ $t->pelanggan->nama }}</p>
+                                    <p class="text-xs text-slate-500 tabular-nums">{{ $t->pelanggan->no_hp }}</p>
+                                </td>
+                                <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">{{ $t->jatuh_tempo->format('d/m/Y') }}</td>
+                                <td class="px-5 py-3.5 text-right text-slate-700 tabular-nums whitespace-nowrap">Rp{{ number_format($t->jumlah_tagihan, 0, ',', '.') }}</td>
+                                <td class="px-5 py-3.5 text-right text-slate-700 tabular-nums whitespace-nowrap">Rp{{ number_format($t->total_terbayar, 0, ',', '.') }}</td>
+                                <td class="px-5 py-3.5 text-right font-semibold text-rose-700 tabular-nums whitespace-nowrap">Rp{{ number_format($t->sisa_tagihan, 0, ',', '.') }}</td>
+                                <td class="px-5 py-3.5 whitespace-nowrap">
+                                    <x-status-badge :status="$t->status_kode" :label="$t->status_label" />
+                                </td>
+                                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                    <x-button :href="route('admin.tagihan.show', $t)" variant="secondary" size="xs">
+                                        Detail / Bayar
+                                    </x-button>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-5 py-8 text-center text-slate-500">
+                                    Semua tagihan periode ini sudah lunas.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</x-layouts.app>
