@@ -1,7 +1,7 @@
 <x-layouts.app title="Detail Tagihan {{ $tagihan->pelanggan->nama }}">
     <x-page-header
         title="Tagihan {{ $tagihan->pelanggan->nama }}"
-        subtitle="Periode {{ $tagihan->periode_label }} ({{ $tagihan->periode }}) &bull; Paket {{ $tagihan->pelanggan->paket->nama_paket }} ({{ $tagihan->pelanggan->paket->kecepatan_mbps }} Mbps)"
+        subtitle="Periode {{ $tagihan->periode_label }} ({{ $tagihan->periode }}) &bull; Paket {{ $tagihan->pelanggan->paket->nama_paket }} ({{ $tagihan->pelanggan->paket->kecepatan_label }})"
         :back-url="route('admin.tagihan.index', ['periode' => $tagihan->periode])"
         back-label="Kembali ke Daftar Tagihan"
     >

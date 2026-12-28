@@ -65,7 +65,7 @@ class AuthAndRoleTest extends TestCase
             'kode_aktivasi' => 'SALAH1',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
-        ])->assertSessionHasErrors('kode_aktivasi');
+        ])->assertSessionHasErrors(['no_hp' => 'Nomor HP atau kode aktivasi tidak valid.']);
 
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['username' => '081299990001']);
@@ -119,7 +119,7 @@ class AuthAndRoleTest extends TestCase
             'kode_aktivasi' => 'NON123',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
-        ])->assertSessionHasErrors('no_hp');
+        ])->assertSessionHasErrors(['no_hp' => 'Nomor HP atau kode aktivasi tidak valid.']);
 
         $this->assertGuest();
 
@@ -146,7 +146,7 @@ class AuthAndRoleTest extends TestCase
             'kode_aktivasi' => 'DUP123',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
-        ])->assertSessionHasErrors('no_hp');
+        ])->assertSessionHasErrors(['no_hp' => 'Nomor HP atau kode aktivasi tidak valid.']);
 
         $this->assertGuest();
     }

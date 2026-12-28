@@ -5,14 +5,14 @@ namespace App\Services;
 use App\Models\Pelanggan;
 use App\Models\Tagihan;
 use Carbon\Carbon;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class TagihanGeneratorService
 {
     /**
      * Membuat tagihan bulanan untuk seluruh pelanggan aktif pada periode tertentu (YYYY-MM).
-     * Aman dipanggil berkali-kali maupun bersamaan karena memakai firstOrCreate + tangkap unique constraint.
+     * Aman dipanggil berkali-kali maupun bersamaan karena memakai insertOrIgnore
+     * yang tidak membatalkan transaksi pada PostgreSQL saat terjadi duplikat.
      *
      * @return array{periode: string, dibuat: int, dilewati: int}
      */
@@ -34,24 +34,19 @@ class TagihanGeneratorService
                     ->day((int) $pelanggan->siklus_tagihan) // 5 atau 21
                     ->toDateString();
 
-                try {
-                    $tagihan = Tagihan::firstOrCreate(
-                        [
-                            'id_pelanggan' => $pelanggan->id,
-                            'periode' => $periode,
-                        ],
-                        [
-                            'jumlah_tagihan' => $pelanggan->tarif_aktif,
-                            'jatuh_tempo' => $jatuhTempo,
-                        ]
-                    );
+                $sekarang = now();
+                $jumlahDibuat = Tagihan::query()->insertOrIgnore([
+                    'id_pelanggan' => $pelanggan->id,
+                    'periode' => $periode,
+                    'jumlah_tagihan' => $pelanggan->tarif_aktif,
+                    'jatuh_tempo' => $jatuhTempo,
+                    'created_at' => $sekarang,
+                    'updated_at' => $sekarang,
+                ]);
 
-                    if ($tagihan->wasRecentlyCreated) {
-                        $dibuat++;
-                    } else {
-                        $dilewati++;
-                    }
-                } catch (UniqueConstraintViolationException) {
+                if ($jumlahDibuat > 0) {
+                    $dibuat++;
+                } else {
                     $dilewati++;
                 }
             }

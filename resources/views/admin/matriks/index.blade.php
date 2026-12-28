@@ -134,7 +134,7 @@
                         <tr class="group hover:bg-slate-50/60">
                             <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 border-r border-slate-200 px-4 py-2.5 text-left">
                                 <p class="font-medium text-slate-900 whitespace-nowrap">{{ $p->nama }}</p>
-                                <p class="text-[11px] text-slate-500 whitespace-nowrap">{{ $p->no_hp ?: 'Belum ada HP' }} &bull; {{ $p->paket->kecepatan_mbps }} Mbps</p>
+                                <p class="text-[11px] text-slate-500 whitespace-nowrap">{{ $p->no_hp ?: 'Belum ada HP' }} &bull; {{ $p->paket->kecepatan_label }}</p>
                             </td>
                             <td class="px-3 py-2.5 text-center text-slate-600 whitespace-nowrap">Tgl {{ $p->siklus_tagihan }}</td>
                             <td class="px-3 py-2.5 text-right font-medium text-slate-700 tabular-nums whitespace-nowrap border-r border-slate-200">

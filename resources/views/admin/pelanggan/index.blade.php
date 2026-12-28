@@ -38,7 +38,7 @@
                     <option value="">Semua Paket</option>
                     @foreach ($pakets as $paket)
                         <option value="{{ $paket->id }}" @selected(request('id_paket') == $paket->id)>
-                            {{ $paket->nama_paket }} ({{ $paket->kecepatan_mbps }} Mbps)
+                            {{ $paket->nama_paket }} ({{ $paket->kecepatan_label }})
                         </option>
                     @endforeach
                 </select>
@@ -115,7 +115,7 @@
                             </td>
                             <td class="px-5 py-3.5 text-slate-700 whitespace-nowrap">
                                 {{ $p->paket->nama_paket }}
-                                <span class="text-xs text-slate-500">({{ $p->paket->kecepatan_mbps }} Mbps)</span>
+                                <span class="text-xs text-slate-500">({{ $p->paket->kecepatan_label }})</span>
                             </td>
                             <td class="px-5 py-3.5 text-right font-medium text-slate-900 tabular-nums whitespace-nowrap">
                                 Rp{{ number_format($p->tarif_aktif, 0, ',', '.') }}
@@ -132,7 +132,7 @@
                                     <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-0.5 font-medium text-blue-700">Terdaftar</span>
                                 @else
                                     <span class="text-slate-400">Belum Daftar</span>
-                                    @if ($p->kode_aktivasi)
+                                    @if ($p->isAktif() && $p->no_hp && $p->kode_aktivasi)
                                         <span class="block text-[11px] font-mono text-slate-600 mt-0.5">Kode: {{ $p->kode_aktivasi }}</span>
                                     @endif
                                 @endif

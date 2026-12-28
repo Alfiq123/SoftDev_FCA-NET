@@ -114,21 +114,21 @@ class AuthController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (! $pelanggan || $pelanggan->status !== "aktif" || $pelanggan->id_user !== null) {
-                throw ValidationException::withMessages([
-                    "no_hp" => "Data pelanggan tidak dapat didaftarkan. Pastikan nomor HP aktif dan belum memiliki akun, atau hubungi pengelola FCA Net.",
-                ]);
-            }
+            // Gunakan pesan yang sama untuk semua kegagalan agar tidak membocorkan
+            // apakah suatu nomor HP terdaftar, nonaktif, atau kode aktivasinya salah.
+            $kodeValid = $pelanggan
+                && filled($pelanggan->kode_aktivasi)
+                && hash_equals(strtoupper($pelanggan->kode_aktivasi), $validated["kode_aktivasi"]);
 
-            if (blank($pelanggan->kode_aktivasi) || ! hash_equals(strtoupper($pelanggan->kode_aktivasi), $validated["kode_aktivasi"])) {
+            if (
+                ! $pelanggan
+                || $pelanggan->status !== "aktif"
+                || $pelanggan->id_user !== null
+                || ! $kodeValid
+                || User::where("username", $validated["no_hp"])->exists()
+            ) {
                 throw ValidationException::withMessages([
-                    "kode_aktivasi" => "Kode aktivasi tidak sesuai atau belum tersedia. Silakan minta kode aktivasi kepada pengelola FCA Net.",
-                ]);
-            }
-
-            if (User::where("username", $validated["no_hp"])->exists()) {
-                throw ValidationException::withMessages([
-                    "no_hp" => "Nomor HP ini sudah terdaftar. Silakan langsung masuk ke akun Anda.",
+                    "no_hp" => "Nomor HP atau kode aktivasi tidak valid.",
                 ]);
             }
 

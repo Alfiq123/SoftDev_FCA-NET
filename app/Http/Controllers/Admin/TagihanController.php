@@ -95,11 +95,14 @@ class TagihanController extends Controller
         ]);
 
         $hasil = $generator->generateUntukPeriode($validated['periode'] ?? null);
+        $labelPeriode = Carbon::parse($hasil['periode'] . '-01')
+            ->locale('id')
+            ->translatedFormat('F Y');
 
         return redirect()->route('admin.tagihan.index', ['periode' => $hasil['periode']])
             ->with(
                 'success',
-                "Tagihan periode {$hasil['periode']} berhasil dibuat: {$hasil['dibuat']} tagihan baru, {$hasil['dilewati']} dilewati karena sudah ada."
+                "Tagihan periode {$labelPeriode} berhasil dibuat: {$hasil['dibuat']} tagihan baru, {$hasil['dilewati']} dilewati karena sudah ada."
             );
     }
 

@@ -77,6 +77,49 @@ class AdminCrudAndBillingTest extends TestCase
         $this->assertDatabaseHas('paket', ['id' => $paket->id]);
     }
 
+    public function test_kode_aktivasi_tidak_ditampilkan_untuk_pelanggan_nonaktif_atau_tanpa_nomor_hp(): void
+    {
+        $admin = $this->buatAdmin();
+        $paket = $this->buatPaket();
+
+        Pelanggan::create([
+            'nama' => 'Pelanggan Nonaktif',
+            'no_hp' => '081210001111',
+            'alamat' => 'Dayu',
+            'id_paket' => $paket->id,
+            'status' => 'nonaktif',
+            'siklus_tagihan' => 5,
+            'kode_aktivasi' => 'NON234',
+        ]);
+
+        Pelanggan::create([
+            'nama' => 'Pelanggan Tanpa HP',
+            'no_hp' => null,
+            'alamat' => 'Dayu',
+            'id_paket' => $paket->id,
+            'status' => 'aktif',
+            'siklus_tagihan' => 5,
+            'kode_aktivasi' => 'TNP234',
+        ]);
+
+        Pelanggan::create([
+            'nama' => 'Pelanggan Siap Daftar',
+            'no_hp' => '081210002222',
+            'alamat' => 'Dayu',
+            'id_paket' => $paket->id,
+            'status' => 'aktif',
+            'siklus_tagihan' => 5,
+            'kode_aktivasi' => 'SIAP23',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.pelanggan.index'))
+            ->assertOk()
+            ->assertDontSee('Kode: NON234')
+            ->assertDontSee('Kode: TNP234')
+            ->assertSee('Kode: SIAP23');
+    }
+
     public function test_pelanggan_no_hp_nullable_dan_wajib_jika_punya_akun(): void
     {
         $admin = $this->buatAdmin();
@@ -141,6 +184,47 @@ class AdminCrudAndBillingTest extends TestCase
             ->assertSessionHasErrors('no_hp');
 
         $this->assertSame('081200001111', $user->fresh()->username);
+    }
+
+    public function test_generate_tagihan_flash_label_bulan_dan_tampilan_lebih_bayar(): void
+    {
+        $admin = $this->buatAdmin();
+        $paket = $this->buatPaket();
+        $user = User::create([
+            'nama' => 'Pelanggan Lebih Bayar',
+            'username' => '081233330000',
+            'password' => Hash::make('password'),
+            'role' => 'pelanggan',
+        ]);
+        $pelanggan = Pelanggan::create([
+            'id_user' => $user->id,
+            'nama' => 'Pelanggan Lebih Bayar',
+            'no_hp' => '081233330000',
+            'alamat' => 'Dayu',
+            'id_paket' => $paket->id,
+            'status' => 'aktif',
+            'siklus_tagihan' => 5,
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.tagihan.generate'), ['periode' => '2026-12'])
+            ->assertRedirect(route('admin.tagihan.index', ['periode' => '2026-12']))
+            ->assertSessionHas('success', 'Tagihan periode Desember 2026 berhasil dibuat: 1 tagihan baru, 0 dilewati karena sudah ada.');
+
+        $tagihan = Tagihan::where('id_pelanggan', $pelanggan->id)->where('periode', '2026-12')->firstOrFail();
+
+        Pembayaran::create([
+            'id_tagihan' => $tagihan->id,
+            'jumlah_bayar' => 150000,
+            'metode' => 'tunai',
+            'tanggal_bayar' => now()->toDateString(),
+            'dicatat_oleh' => $admin->id,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('pelanggan.tagihan.show', $tagihan))
+            ->assertOk()
+            ->assertSee('Lebih bayar: Rp20.000');
     }
 
     public function test_generate_tagihan_idempotent_dan_pembayaran_batal(): void

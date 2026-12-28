@@ -151,8 +151,9 @@ class PengingatController extends Controller
             ->locale('id')
             ->translatedFormat('F Y');
         $jatuhTempo = $tagihan->jatuh_tempo->format('d/m/Y');
-        $namaPaket = $pelanggan->paket?->kecepatan_mbps
-            ? "Paket {$pelanggan->paket->kecepatan_mbps} Mbps"
+        $kecepatan = $pelanggan->paket?->kecepatan_mbps;
+        $namaPaket = filled($kecepatan) && strtolower((string) $kecepatan) !== 'umum'
+            ? "Paket {$pelanggan->paket->kecepatan_label}"
             : 'WiFi FCA Net';
 
         $formatRp = fn (int $nominal): string => 'Rp' . number_format($nominal, 0, ',', '.');

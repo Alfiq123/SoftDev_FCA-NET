@@ -46,7 +46,7 @@
             @endif
             @foreach ($pakets as $paket)
                 <option value="{{ $paket->id }}" @selected(old('id_paket', $pelanggan?->id_paket) == $paket->id)>
-                    {{ $paket->nama_paket }} ({{ $paket->kecepatan_mbps }} Mbps) &mdash; Rp{{ number_format($paket->tarif_standar, 0, ',', '.') }}
+                    {{ $paket->nama_paket }} ({{ $paket->kecepatan_label }}) &mdash; Rp{{ number_format($paket->tarif_standar, 0, ',', '.') }}
                 </option>
             @endforeach
         </x-form.select>

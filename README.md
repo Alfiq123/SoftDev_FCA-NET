@@ -12,7 +12,7 @@ FCA Net melayani sekitar 220 pelanggan dengan dua siklus jatuh tempo, yaitu tang
 
 ### Autentikasi & Peran
 - Login untuk **admin** dan **pelanggan** (pelanggan menggunakan nomor HP sebagai username).
-- Registrasi mandiri pelanggan dengan verifikasi nomor HP terhadap data pelanggan aktif yang belum memiliki akun.
+- Registrasi mandiri pelanggan menggunakan nomor HP terdaftar, kode aktivasi dari admin, dan hanya untuk pelanggan aktif yang belum memiliki akun.
 - Pembatasan akses berbasis peran (`admin` / `pelanggan`) dan throttling percobaan login/registrasi.
 
 ### Admin

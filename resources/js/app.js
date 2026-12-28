@@ -94,8 +94,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                const popup = window.open(data.wa_url, '_blank', 'noopener,noreferrer');
+                const popup = window.open(data.wa_url, '_blank');
                 if (popup) {
+                    popup.opener = null;
                     window.location.reload();
                 } else {
                     showWaFeedback(

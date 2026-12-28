@@ -36,6 +36,43 @@ class ImportCsvTest extends TestCase
         $this->assertDatabaseCount('pelanggan', 0);
     }
 
+    public function test_impor_csv_memparsing_format_rupiah_beragam_dan_paket_tanpa_mbps(): void
+    {
+        $this->buatAdmin();
+
+        $tmpDir = sys_get_temp_dir() . '/fcanet_csv_format_' . uniqid();
+        mkdir($tmpDir);
+        $csvFile = $tmpDir . '/1_KarangPakis2026-5.csv';
+
+        $out = fopen($csvFile, 'w');
+        fputcsv($out, ['No', 'Nama', 'Mbps', 'Bulanan', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], escape: '\\');
+        fputcsv($out, ['1', 'FormatUang', '15-25', 'Rp. 130.000', 'Rp.130.000', 'Rp130.000', '130.000tf', '', '', '', '', '', '150.000 lunas', '', '', ''], escape: '\\');
+        fputcsv($out, ['2', 'TanpaMbps', '', 'Rp 100.000', 'Rp100.000', '', '', '', '', '', '', '', '', '', '', ''], escape: '\\');
+        fclose($out);
+
+        try {
+            $this->artisan('impor:csv', ['path' => $csvFile])->assertExitCode(0);
+
+            $format = Pelanggan::where('nama', 'FormatUang')->firstOrFail();
+            $this->assertSame(130000, $format->tarif_aktif);
+            $this->assertSame(130000, Tagihan::where('id_pelanggan', $format->id)->where('periode', '2026-01')->firstOrFail()->total_terbayar);
+            $this->assertSame(130000, Tagihan::where('id_pelanggan', $format->id)->where('periode', '2026-02')->firstOrFail()->total_terbayar);
+            $this->assertSame(130000, Tagihan::where('id_pelanggan', $format->id)->where('periode', '2026-03')->firstOrFail()->total_terbayar);
+            $this->assertSame('transfer', Tagihan::where('id_pelanggan', $format->id)->where('periode', '2026-03')->firstOrFail()->pembayaranAktif()->firstOrFail()->metode);
+            $this->assertSame(150000, Tagihan::where('id_pelanggan', $format->id)->where('periode', '2026-09')->firstOrFail()->total_terbayar);
+
+            $tanpaMbps = Pelanggan::where('nama', 'TanpaMbps')->firstOrFail();
+            $this->assertSame(100000, $tanpaMbps->tarif_aktif);
+            $this->assertSame('umum', $tanpaMbps->paket->kecepatan_mbps);
+            $this->assertSame('Paket Umum (Belum Diisi)', $tanpaMbps->paket->nama_paket);
+            $this->assertSame('Belum diisi', $tanpaMbps->paket->kecepatan_label);
+            $this->assertSame(100000, Tagihan::where('id_pelanggan', $tanpaMbps->id)->where('periode', '2026-01')->firstOrFail()->total_terbayar);
+        } finally {
+            @unlink($csvFile);
+            @rmdir($tmpDir);
+        }
+    }
+
     public function test_impor_csv_menangani_semua_kasus_nyata_dan_rerun_tidak_menghidupkan_pembayaran_batal(): void
     {
         $this->buatAdmin();

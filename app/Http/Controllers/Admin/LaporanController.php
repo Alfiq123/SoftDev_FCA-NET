@@ -136,7 +136,7 @@ class LaporanController extends Controller
                     $this->sanitizeCsvCell($p->nama),
                     $this->formatCsvPhone($p->no_hp),
                     $this->sanitizeCsvCell($p->alamat),
-                    $this->sanitizeCsvCell($p->paket->nama_paket . ' (' . $p->paket->kecepatan_mbps . ' Mbps)'),
+                    $this->sanitizeCsvCell($p->paket->nama_paket . ' (' . $p->paket->kecepatan_label . ')'),
                     'Tgl ' . $p->siklus_tagihan,
                     $p->tarif_aktif,
                 ];
@@ -253,7 +253,7 @@ class LaporanController extends Controller
                     $this->sanitizeCsvCell($t->pelanggan->nama),
                     $this->formatCsvPhone($t->pelanggan->no_hp),
                     $this->sanitizeCsvCell($t->pelanggan->alamat),
-                    $this->sanitizeCsvCell($t->pelanggan->paket->kecepatan_mbps . ' Mbps'),
+                    $this->sanitizeCsvCell($t->pelanggan->paket->kecepatan_label),
                     'Tgl ' . $t->pelanggan->siklus_tagihan,
                     $t->periode,
                     $t->jatuh_tempo->format('d/m/Y'),

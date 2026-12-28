@@ -250,7 +250,7 @@ class ImportSemuaCsv extends Command
                 if (! $paket) {
                     $tarifStandar = $this->tarifStandarDefault[$kecepatan] ?? $bulanan;
                     $paket = Paket::create([
-                        'nama_paket' => "Paket {$kecepatan} Mbps",
+                        'nama_paket' => $kecepatan === 'umum' ? 'Paket Umum (Belum Diisi)' : "Paket {$kecepatan} Mbps",
                         'kecepatan_mbps' => $kecepatan,
                         'tarif_standar' => $tarifStandar,
                     ]);
@@ -515,17 +515,13 @@ class ImportSemuaCsv extends Command
     private function parseNominalUang(string $isi): int
     {
         $clean = mb_strtolower(trim($isi));
-        // Hapus label mata uang dan metode pembayaran yang sah saja
-        $clean = preg_replace('/\b(rp|lunas|transfer|tf|tunai)\b/u', '', $clean);
-        $clean = trim(str_replace('rp.', '', $clean));
+        // Hapus prefiks Rp (dengan/tanpa titik/spasi) dan label metode pembayaran,
+        // termasuk yang menempel pada angka seperti "Rp130.000" atau "130.000tf".
+        $clean = preg_replace('/\brp\.?\s*/u', '', $clean);
+        $clean = preg_replace('/(?<![a-z])(?:lunas|transfer|tf|tunai)(?![a-z])/u', '', $clean);
         $clean = preg_replace('/\s+/', '', $clean);
 
-        if ($clean === '') {
-            return 0;
-        }
-
-        // Cocokkan "130000", "130,000", "130.000", "1,250,000"
-        if (! preg_match('/^(\d{1,3}([.,]\d{3})+|\d+)$/', $clean)) {
+        if ($clean === '' || ! preg_match('/^(\d{1,3}([.,]\d{3})+|\d+)$/', $clean)) {
             return 0;
         }
 
